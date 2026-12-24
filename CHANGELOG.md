@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
   "name taken" note referred to the old name). `publish = false` removed; the
   README installs from crates.io.
 
+### Added
+
+- CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed
