@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.3.1] - 2026-12-16
+## [0.3.1] - 2026-12-24
 
 No change to the library or its behavior; you can skip this release if you are on 0.3.0.
 
