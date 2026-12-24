@@ -18,6 +18,10 @@ No change to the library or its behavior; you can skip this release if you are o
 - The crates.io page links the repository homepage and docs.rs.
 - The `v0.3.0` tag predates the removal of `publish = false`, so it differs from the package on crates.io in `Cargo.toml` only; the library code is the same. `v0.3.1` is tagged on the commit that matches what is published.
 
+### Added
+
+- CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed
