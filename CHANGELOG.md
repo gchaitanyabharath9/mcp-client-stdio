@@ -11,6 +11,12 @@ All notable changes to this project are documented here. The format follows
 - `Client::set_logging_level` and `LoggingLevel`: send `logging/setLevel` to a
   server that advertises the `logging` capability.
 
+### Fixed
+
+- A JSON-RPC error response with `id: null` (a server's reply to a request it
+  could not parse) is returned at once as `Error::Rpc` for the request in
+  flight, instead of being ignored until the timeout.
+
 ## [0.3.1] - 2026-12-24
 
 No change to the library or its behavior; you can skip this release if you are on 0.3.0.
