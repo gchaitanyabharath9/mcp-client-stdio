@@ -137,6 +137,24 @@ fn timeout_fires_and_late_or_missing_reply_does_not_poison_client() {
 }
 
 #[test]
+fn null_id_error_answers_the_pending_request_without_waiting() {
+    let mut client = connect(&["--null-id-on-list"]);
+    let start = Instant::now();
+    match client.list_tools() {
+        Err(Error::Rpc(e)) => {
+            assert_eq!(e.code, -32700);
+            assert_eq!(e.message, "Parse error");
+        }
+        other => panic!("expected Rpc error, got {other:?}"),
+    }
+    // Well under the 10 s request timeout.
+    assert!(start.elapsed() < Duration::from_secs(5));
+    // The connection stays usable.
+    let r = client.call_tool("echo", json!({"text": "ok"})).unwrap();
+    assert_eq!(r.content[0].text.as_deref(), Some("ok"));
+}
+
+#[test]
 fn oversized_line_is_rejected() {
     let mut client = connect(&["--oversized-list"]);
     let err = client.list_tools().unwrap_err();

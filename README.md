@@ -116,7 +116,7 @@ API docs: `cargo doc --no-deps --open`.
 - **Prompts:** `prompts/list` and `prompts/get` with string arguments.
 - List methods follow `nextCursor`, at most 100 pages.
 - Typed results (`InitializeResult`, `Tool`, `CallToolResult`, `Resource`, `ReadResourceResult`, `Prompt`, `GetPromptResult`, ...); unknown content-block fields are kept.
-- Responses are matched by request id; late or unknown responses (for example after a timeout) are ignored. Server notifications are ignored. Lines that are not valid JSON-RPC are skipped and counted (`Client::malformed_lines`).
+- Responses are matched by request id; late or unknown responses (for example after a timeout) are ignored. An error response with `id: null` is returned as the error of the request in flight. Server notifications are ignored. Lines that are not valid JSON-RPC are skipped and counted (`Client::malformed_lines`).
 - Server-to-client `ping` is answered with `{}`; any other server request gets JSON-RPC error `-32601`.
 - Typed errors: `Rpc(RpcError { code, message, data })`, `Timeout`, `ServerExited`, `LineTooLong`, `Protocol`, `UnsupportedProtocolVersion`, `Spawn`, `Io`, `Json`, `InvalidArguments`.
 - Per-request timeout (default 30 s) through a reader thread and a channel.
@@ -168,7 +168,7 @@ error: JSON-RPC error -32601: resources/list
 - Not implemented: resource templates and subscriptions, sampling, roots, elicitation, completion, logging control, progress and cancellation. `Client::request` can send any method and returns raw JSON.
 - The client does not change behaviour per negotiated revision; fields an older server never sends stay empty.
 - Blocking API, one request in flight at a time (`&mut self`); no async interface.
-- A response with `id: null` (a server's reply to a request it could not parse) is ignored, so that request ends in a timeout rather than an error.
+- An error response with `id: null` cannot be tied to a specific request: one that arrives late (for example after a timeout) is reported for the next request.
 - After a line exceeds the size cap the session is unusable; open a new client.
 - The mock server is a second binary (`mock-mcp-server`) of this package so tests can find it; `cargo install` installs it too.
 - Tested locally on Windows only. CI is set up for Linux, Windows and macOS plus an MSRV (1.82) job.
