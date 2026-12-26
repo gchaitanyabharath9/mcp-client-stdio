@@ -114,6 +114,7 @@ API docs: `cargo doc --no-deps --open`.
 - **Tools:** `tools/list` and `tools/call` (arguments must be a JSON object).
 - **Resources:** `resources/list` and `resources/read` (text and base64 `blob` contents; blobs are not decoded).
 - **Prompts:** `prompts/list` and `prompts/get` with string arguments.
+- **Logging:** `logging/setLevel` (`Client::set_logging_level`), if the server advertises `logging`. The log notifications themselves are still ignored.
 - List methods follow `nextCursor`, at most 100 pages.
 - Typed results (`InitializeResult`, `Tool`, `CallToolResult`, `Resource`, `ReadResourceResult`, `Prompt`, `GetPromptResult`, ...); unknown content-block fields are kept.
 - Responses are matched by request id; late or unknown responses (for example after a timeout) are ignored. An error response with `id: null` is returned as the error of the request in flight. Server notifications are ignored. Lines that are not valid JSON-RPC are skipped and counted (`Client::malformed_lines`).
@@ -165,7 +166,7 @@ error: JSON-RPC error -32601: resources/list
 ## Limitations
 
 - Only the stdio transport. No Streamable HTTP or SSE.
-- Not implemented: resource templates and subscriptions, sampling, roots, elicitation, completion, logging control, progress and cancellation. `Client::request` can send any method and returns raw JSON.
+- Not implemented: resource templates and subscriptions, sampling, roots, elicitation, completion, progress and cancellation. `Client::request` can send any method and returns raw JSON.
 - The client does not change behaviour per negotiated revision; fields an older server never sends stay empty.
 - Blocking API, one request in flight at a time (`&mut self`); no async interface.
 - An error response with `id: null` cannot be tied to a specific request: one that arrives late (for example after a timeout) is reported for the next request.

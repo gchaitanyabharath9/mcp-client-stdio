@@ -8,6 +8,7 @@
 //!   --null-id-on-list    answer `tools/list` with a parse error with `id: null`
 //!   --oversized-list     answer `tools/list` with a 2 MiB line
 //!   --endless-cursor     `tools/list` always returns another `nextCursor`
+//!   --logging            advertise `logging` and accept `logging/setLevel`
 //!   --old-protocol       answer `initialize` with protocolVersion 2024-11-05
 //!   --protocol=<V>       answer `initialize` with protocolVersion <V>
 //!
@@ -105,11 +106,16 @@ fn main() {
                     } else {
                         mode.strip_prefix("--protocol=").unwrap_or("2025-06-18")
                     };
+                    let capabilities = if mode == "--logging" {
+                        json!({"tools": {}, "logging": {}})
+                    } else {
+                        json!({"tools": {}})
+                    };
                     result(
                         &id,
                         json!({
                             "protocolVersion": version,
-                            "capabilities": {"tools": {}},
+                            "capabilities": capabilities,
                             "serverInfo": {"name": "mock-mcp-server", "version": "0.0.1"}
                         }),
                     )
@@ -143,6 +149,13 @@ fn main() {
                         result(&id, json!({"tools": [tool("echo")], "nextCursor": "page2"}))
                     }
                 }
+            },
+            "logging/setLevel" if mode == "--logging" => match msg["params"]["level"].as_str() {
+                Some(
+                    "debug" | "info" | "notice" | "warning" | "error" | "critical" | "alert"
+                    | "emergency",
+                ) => result(&id, json!({})),
+                _ => error(&id, -32602, "Invalid log level"),
             },
             "tools/call" => {
                 let args = &msg["params"]["arguments"];

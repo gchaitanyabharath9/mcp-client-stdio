@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Client::set_logging_level` and `LoggingLevel`: send `logging/setLevel` to a
+  server that advertises the `logging` capability.
+
 ### Fixed
 
 - A JSON-RPC error response with `id: null` (a server's reply to a request it
