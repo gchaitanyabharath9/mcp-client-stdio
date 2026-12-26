@@ -5,6 +5,7 @@
 //!   --exit-immediately   exit before reading anything
 //!   --exit-after-init    answer `initialize`, then exit on the next request
 //!   --hang-on-list       never answer `tools/list` (other methods still work)
+//!   --null-id-on-list    answer `tools/list` with a parse error with `id: null`
 //!   --oversized-list     answer `tools/list` with a 2 MiB line
 //!   --endless-cursor     `tools/list` always returns another `nextCursor`
 //!   --old-protocol       answer `initialize` with protocolVersion 2024-11-05
@@ -117,6 +118,7 @@ fn main() {
             _ if !initialized => error(&id, -32002, "notifications/initialized not received"),
             "tools/list" => match mode.as_str() {
                 "--hang-on-list" => continue,
+                "--null-id-on-list" => error(&Value::Null, -32700, "Parse error"),
                 "--oversized-list" => {
                     let big = "x".repeat(2 * 1024 * 1024);
                     result(&id, json!({"tools": [], "pad": big}))

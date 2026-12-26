@@ -734,6 +734,9 @@ impl Client {
     }
 
     /// Send a request and wait for the response with the same id.
+    ///
+    /// An error response with `id: null` (the server could not read a request)
+    /// that arrives while waiting is returned as this request's [`Error::Rpc`].
     pub fn request(&mut self, method: &str, params: Option<Value>) -> Result<Value> {
         let id = self.next_id;
         self.next_id += 1;
@@ -755,6 +758,13 @@ impl Client {
                 Event::Message(Incoming::Response { id: rid, outcome }) => {
                     if rid.as_u64() == Some(id) {
                         return outcome.map_err(Error::Rpc);
+                    }
+                    // `id: null` means the server could not read a request's id.
+                    // Only one request is in flight, so an error is its answer.
+                    if rid.is_null() {
+                        if let Err(e) = outcome {
+                            return Err(Error::Rpc(e));
+                        }
                     }
                     // Late or unknown response (e.g. after an earlier timeout): ignore.
                 }
