@@ -331,6 +331,29 @@ pub struct GetPromptResult {
     pub messages: Vec<PromptMessage>,
 }
 
+/// Severity passed to [`Client::set_logging_level`], least severe first
+/// (the syslog levels of RFC 5424, as MCP uses them).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LoggingLevel {
+    /// Detailed debugging information.
+    Debug,
+    /// General information.
+    Info,
+    /// Normal but significant events.
+    Notice,
+    /// Warning conditions.
+    Warning,
+    /// Error conditions.
+    Error,
+    /// Critical conditions.
+    Critical,
+    /// Action must be taken immediately.
+    Alert,
+    /// The system is unusable.
+    Emergency,
+}
+
 /// A paginated list result: items plus an optional next cursor.
 trait Page: serde::de::DeserializeOwned {
     type Item;
@@ -719,6 +742,32 @@ impl Client {
         Err(Error::Protocol(format!(
             "{method} did not finish within {MAX_LIST_PAGES} pages"
         )))
+    }
+
+    /// `logging/setLevel`: ask the server to send log messages at `level` and
+    /// above. This client discards the `notifications/message` messages
+    /// themselves, like every other notification.
+    ///
+    /// Fails with [`Error::Protocol`], without sending anything, if the server
+    /// did not advertise the `logging` capability.
+    ///
+    /// ```no_run
+    /// use mcp_client_stdio::{Client, ClientOptions, LoggingLevel};
+    ///
+    /// # fn main() -> mcp_client_stdio::Result<()> {
+    /// let mut client = Client::spawn("my-mcp-server", ["--stdio"], ClientOptions::default())?;
+    /// client.set_logging_level(LoggingLevel::Warning)?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn set_logging_level(&mut self, level: LoggingLevel) -> Result<()> {
+        if self.server_info().capabilities.get("logging").is_none() {
+            return Err(Error::Protocol(
+                "server did not advertise the `logging` capability".into(),
+            ));
+        }
+        self.request("logging/setLevel", Some(json!({ "level": level })))?;
+        Ok(())
     }
 
     /// `tools/call`. `arguments` must be a JSON object (or `null` for none).

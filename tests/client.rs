@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use std::collections::BTreeMap;
 
 use mcp_client_stdio::{
-    Client, ClientOptions, Error, MAX_LIST_PAGES, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS,
+    Client, ClientOptions, Error, LoggingLevel, MAX_LIST_PAGES, PROTOCOL_VERSION,
+    SUPPORTED_PROTOCOL_VERSIONS,
 };
 use serde_json::{json, Value};
 
@@ -134,6 +135,35 @@ fn timeout_fires_and_late_or_missing_reply_does_not_poison_client() {
         .unwrap();
     assert_eq!(r.content[0].text.as_deref(), Some("still here"));
     assert!(client.shutdown().unwrap().success());
+}
+
+#[test]
+fn set_logging_level_sends_every_level() {
+    use LoggingLevel::*;
+    let mut client = connect(&["--logging"]);
+    for (level, name) in [
+        (Debug, "debug"),
+        (Info, "info"),
+        (Notice, "notice"),
+        (Warning, "warning"),
+        (Error, "error"),
+        (Critical, "critical"),
+        (Alert, "alert"),
+        (Emergency, "emergency"),
+    ] {
+        assert_eq!(serde_json::to_value(level).unwrap(), json!(name));
+        client.set_logging_level(level).expect(name);
+    }
+}
+
+#[test]
+fn set_logging_level_needs_the_logging_capability() {
+    let mut client = connect(&[]);
+    match client.set_logging_level(LoggingLevel::Info) {
+        Err(Error::Protocol(msg)) => assert!(msg.contains("logging"), "{msg}"),
+        other => panic!("expected protocol error, got {other:?}"),
+    }
+    assert!(client.call_tool("echo", json!({"text": "ok"})).is_ok());
 }
 
 #[test]

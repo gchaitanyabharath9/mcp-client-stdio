@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Client::set_logging_level` and `LoggingLevel`: send `logging/setLevel` to a
+  server that advertises the `logging` capability.
+
 ## [0.3.1] - 2026-12-24
 
 No change to the library or its behavior; you can skip this release if you are on 0.3.0.
