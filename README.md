@@ -24,7 +24,7 @@ As a library dependency:
 
 ```toml
 [dependencies]
-mcp-client-stdio = "0.3"
+mcp-client-stdio = "0.4"
 ```
 
 ## Quick start

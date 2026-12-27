@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
 ### Added
 
 - `Client::set_logging_level` and `LoggingLevel`: send `logging/setLevel` to a
@@ -79,7 +81,8 @@ No change to the library or its behavior; you can skip this release if you are o
 - A test-only mock server and integration tests that run it as a real child
   process.
 
-[Unreleased]: https://github.com/gchaitanyabharath9/mcp-client-stdio/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/gchaitanyabharath9/mcp-client-stdio/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/gchaitanyabharath9/mcp-client-stdio/releases/tag/v0.4.0
 [0.3.1]: https://github.com/gchaitanyabharath9/mcp-client-stdio/releases/tag/v0.3.1
 [0.3.0]: https://github.com/gchaitanyabharath9/mcp-client-stdio/releases/tag/v0.3.0
 [0.2.0]: https://github.com/gchaitanyabharath9/mcp-client-stdio/commits/main
