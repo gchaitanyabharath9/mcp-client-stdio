@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security scan, 2026-12-29 (not released)
+
+- fix(security): address the 2026-12-28 scan findings (#22)
+- build(deps): bump the github_actions group with 4 updates (#23)
+
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
