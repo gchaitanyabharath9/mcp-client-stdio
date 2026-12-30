@@ -174,6 +174,10 @@ error: JSON-RPC error -32601: resources/list
 - The mock server is a second binary (`mock-mcp-server`) of this package so tests can find it; `cargo install` installs it too.
 - Tested locally on Windows only. CI is set up for Linux, Windows and macOS plus an MSRV (1.82) job.
 
+## Security
+
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run, and [CHANGELOG.md](CHANGELOG.md) for history. Report security issues as described in [SECURITY.md](SECURITY.md).
